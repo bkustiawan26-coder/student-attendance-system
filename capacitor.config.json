@@ -1,0 +1,16 @@
+{
+  "appId": "id.bobo.attendance",
+  "appName": "Student Attendance",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "backgroundColor": "#0F2A24"
+}
