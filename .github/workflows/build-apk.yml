@@ -70,7 +70,14 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee ../gradle-build.log
+
+      - name: Report Gradle error
+        if: failure()
+        run: |
+          MSG=$(grep -E -A12 "What went wrong|error:|e: |FAILURE" gradle-build.log | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          echo "::error title=Gradle::${MSG}"
 
       - name: Collect APK
         run: |
