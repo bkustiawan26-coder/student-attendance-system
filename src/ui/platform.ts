@@ -1,7 +1,11 @@
-import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { bytesToBase64 } from '../core/util';
+
+interface FileExportPlugin {
+  save(options: { filename: string; data: string; mime: string; share?: boolean }): Promise<{ savedTo: string | null; cachePath: string }>;
+}
+
+const FileExport = registerPlugin<FileExportPlugin>('FileExport');
 
 export const isNative = (): boolean => Capacitor.isNativePlatform();
 
@@ -17,13 +21,8 @@ export async function saveFile(name: string, content: Uint8Array | string, mime?
   const ext = name.split('.').pop() ?? '';
   const type = mime ?? MIME[ext] ?? 'application/octet-stream';
   if (isNative()) {
-    const res = await Filesystem.writeFile({ path: `exports/${name}`, data: bytesToBase64(bytes), directory: Directory.Cache, recursive: true });
-    try {
-      await Share.share({ title: name, files: [res.uri], dialogTitle: 'Simpan atau bagikan file' });
-    } catch {
-      return res.uri;
-    }
-    return res.uri;
+    const res = await FileExport.save({ filename: name, data: bytesToBase64(bytes), mime: type, share: true });
+    return res.savedTo ?? res.cachePath;
   }
   const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type });
   const url = URL.createObjectURL(blob);

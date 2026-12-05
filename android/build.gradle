@@ -1,5 +1,5 @@
 buildscript {
-
+    
     repositories {
         google()
         mavenCentral()
@@ -7,7 +7,6 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21'
     }
 }
 
@@ -17,14 +16,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-    }
-}
-
-subprojects {
-    plugins.withId('com.android.library') {
-        if (file('src/main/kotlin').exists() && !plugins.hasPlugin('org.jetbrains.kotlin.android')) {
-            apply plugin: 'org.jetbrains.kotlin.android'
-        }
     }
 }
 
